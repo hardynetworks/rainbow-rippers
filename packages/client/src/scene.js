@@ -95,12 +95,12 @@ export function createScene(stage, art, hooks) {
           by = h * (base - r() * 0.16);
         x.fillStyle = col;
         x.fillRect(bx, by, bw, h - by);
-        if (col !== '#5a2a6e')
+        const far = col === '#5a2a6e';
           for (let a = bx + 8; a < bx + bw - 8; a += 12)
             for (let b = by + 10; b < h; b += 16)
-              if (r() < 0.3) {
+              if (r() < (far ? 0.16 : 0.3)) {
                 x.fillStyle = ['#ffd98a', '#ffe9c0', '#8fdcff', '#ff9ac6'][(r() * 4) | 0];
-                x.globalAlpha = 0.35 + r() * 0.5;
+                x.globalAlpha = far ? 0.3 : 0.35 + r() * 0.5;
                 x.fillRect(a, b, 5, 7);
                 x.globalAlpha = 1;
               }
@@ -625,6 +625,7 @@ export function createScene(stage, art, hooks) {
     arrange();
     setPile(52);
     camTo = null;
+    lastCard = -1e9; // draw the cameras on the very next frame
     view('seat', true);
   }
   function arrange() {
@@ -641,11 +642,13 @@ export function createScene(stage, art, hooks) {
         else s.vid.position.set(-RX + 1.5, 0.75, RZ - 0.6);
         s.plate.visible = false;
       } else {
-        s.vid.position.copy(s.pos).addScaledVector(o, 0.75).setY(1.75);
+        // A watcher has nobody's hand in front, so the nearest player's card drops down to where a hand would be.
+        const near = me < 0 && o.z > 0.8;
+        s.vid.position.copy(s.pos).addScaledVector(o, near ? 1.2 : 0.75).setY(near ? -1 : 1.75);
         s.plate.position
           .copy(s.pos)
           .addScaledVector(o, portrait && Math.abs(o.x) > 0.6 ? -1.9 : -0.75)
-          .setY(-0.2);
+          .setY(near ? 1.1 : -0.2);
         s.plate.visible = true;
       }
     });
@@ -654,7 +657,7 @@ export function createScene(stage, art, hooks) {
     const k = i - (n - 1) / 2,
       st = Math.min(0.3, 2.1 / Math.max(n, 1)),
       d = Math.atan2(Math.sin(s.ry - Math.PI), Math.cos(s.ry - Math.PI)),
-      yw = Math.PI + d * 0.42,
+      yw = Math.abs(d) > 2.6 ? 0 : Math.PI + d * 0.42, // someone sitting right in front of a watcher holds their cards square to the camera
       sx = Math.cos(yw),
       sz = -Math.sin(yw);
     return {
@@ -708,6 +711,7 @@ export function createScene(stage, art, hooks) {
       rows = Math.ceil(groups.length / per) || 1,
       sc = ((portrait ? (rows > 1 ? 0.145 : 0.185) : stage.clientHeight < 480 ? 0.33 : 0.236) * vh) / H;
     handBox = { s: sc, rows };
+    stage.style.setProperty('--hand', `${(rows > 1 ? 0.33 : 0.255) * 100}%`); // where the hand ends, so the question sits right above it
     const jobs = [];
     for (let r = 0; r < rows; r++) {
       const gs = groups.slice(r * per, (r + 1) * per),
@@ -1036,9 +1040,9 @@ export function createScene(stage, art, hooks) {
         h = v.scale.y / 2;
       for (const a of [-1, 1]) pts.push([v.position, a * w, h], [v.position, a * w, -h]);
     });
-    const lo = k === 'table' ? -0.8 : portrait ? -0.4 : short ? -0.35 : -0.45,
+    const lo = me < 0 ? -0.86 : k === 'table' ? -0.8 : portrait ? -0.4 : short ? -0.35 : -0.45,
       hi = portrait ? 0.8 : short ? 0.8 : 0.84,
-      goal = k === 'table' ? -0.6 : portrait ? -0.3 : short ? -0.85 : -0.42,
+      goal = me < 0 ? -0.5 : k === 'table' ? -0.6 : portrait ? -0.3 : short ? -0.85 : -0.42,
       front = V3(0, -0.6, RZ);
     const old = [cam.position.clone(), cam.quaternion.clone()],
       q = V3(0, 0, 0);

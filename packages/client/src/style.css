@@ -1148,3 +1148,102 @@ select option {
     gap: 14px;
   }
 }
+/* the stage decides how much the top bar can say, not the window: the side panel takes some of it */
+#stage {
+  container-type: size;
+}
+#bar .pill {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#bar #pTurn {
+  flex-shrink: 0;
+  max-width: 46%;
+}
+#bar button {
+  flex: none;
+}
+@container (max-width: 900px) {
+  #bar .av span {
+    display: none;
+  }
+}
+.seat footer {
+  background: rgba(18, 12, 34, 0.96);
+}
+.mode {
+  justify-content: flex-start;
+}
+.mode {
+  align-content: start;
+  min-height: 0;
+}
+.watching #bar .av,
+.watching #bGear {
+  display: none;
+}
+@media (max-aspect-ratio: 9/10) {
+  #prompt {
+    bottom: var(--hand, 33%);
+  }
+}
+@media (max-width: 560px) {
+  #prompt.pick {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    width: calc(100% - 20px);
+    gap: 6px;
+    padding: 8px;
+  }
+  #prompt.pick img {
+    grid-column: 1;
+  }
+  #prompt.pick .q {
+    grid-column: 2 / -1;
+  }
+  #prompt.pick .who {
+    grid-column: span 2;
+    min-height: 44px;
+    padding: 0 6px;
+    gap: 6px;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+  .tb .stack {
+    flex-basis: 100%;
+  }
+}
+@media (max-height: 480px) and (min-width: 561px) {
+  #prompt.pick {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    width: 214px;
+    gap: 5px 8px;
+    max-height: calc(100% - 74px);
+    padding: 8px;
+  }
+  #prompt.pick .q {
+    text-align: left;
+    line-height: 1.2;
+  }
+  #prompt.pick .who {
+    grid-column: 1 / -1;
+    min-height: 44px;
+  }
+}
+#flat {
+  display: none;
+}
+.flat #flat {
+  display: block;
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 86%);
+  text-align: center;
+  color: var(--mute);
+}

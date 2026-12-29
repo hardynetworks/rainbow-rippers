@@ -1,6 +1,6 @@
 import { DEV_LOGIN, GAME_ID, LAUNCHER_API } from './config.js';
 
-const KEY = 'ss-token';
+const KEY = 'rr-token';
 let token = '';
 let refreshT = 0;
 

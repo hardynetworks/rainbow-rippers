@@ -12,8 +12,8 @@ use it as a reference and run the game end to end before the real launcher is re
 | Who calculates ratings | **The launcher**, from the finishing order the game sends. |
 | How results reach the launcher | **The game server sends them, signed.** It retries until the launcher confirms, and a match id stops a result from counting twice. |
 | Rating system | **OpenSkill** (Plackett-Luce model), shown as `1200 + 40 × (mu − 3σ)`, so new players start at 1200. |
-| How ranks are split | **Per game and ladder** (Rainbow Rippers: `classic`, `quick`, `marathon`), **plus one family-wide `overall` rank** across all games. |
-| Profile settings | Mic, camera and volume settings are **shared across all games**. Rainbow Rippers-only settings (avatar, seat color, graphics, layout, video size) are saved in the launcher **under the game's id**. The chosen mic/speaker/camera *device* is remembered per device in the browser. |
+| How ranks are split | **Per game and ladder** (Rainbow Rippers has one: `classic`, the official rules between people), **plus one family-wide `overall` rank** across all games. |
+| Profile settings | Mic, camera and volume settings are **shared across all games**. Rainbow Rippers-only settings (camera size, graphics, sounds, read-aloud) are saved in the launcher **under the game's id**. The chosen mic/speaker/camera *device* is remembered per device in the browser. |
 
 ## 1. Player tokens (launcher → game)
 
@@ -68,7 +68,7 @@ GET  /v1/leaderboards/all/overall                 → same shape, family-wide
 **Settings keys the game uses**
 
 * `shared` (every game): `micVolume` 0–100, `speakerVolume` 0–100, `noiseSuppression` boolean.
-* `game` (Rainbow Rippers only): `avatar` (`initials` | `wave` | `anchor` | `star`), `seatColor` (hex), `graphics` (`auto` | `low` | `medium` | `high`), `layout` (`auto` | `phone` | `tablet` | `desktop`), `videoSize` (`s` | `m` | `l`).
+* `game` (Rainbow Rippers only): `videoSize` (`s` | `m` | `l`), `graphics` (`auto` | `low` | `medium` | `high`), `sounds` (boolean), `aloud` (boolean: read every ask out loud).
 
 The launcher should store any unknown keys as they are, so a game can add settings without a launcher change.
 
@@ -94,29 +94,24 @@ X-Game-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")
   "ranked": true,
   "ladder": "classic",
   "tableName": "Saturday night",
-  "rules": { "endPoints": { "on": true, "v": 100 }, "waves": "cols", "...": "full rules object" },
-  "startedAt": "2026-12-05T20:01:12.000Z",
-  "endedAt": "2026-12-05T20:48:40.000Z",
-  "endReason": "Teo reached 100 points",
-  "rounds": 6,
-  "lowWins": true,
+  "rules": { "end": "official" },
+  "startedAt": "2026-12-29T20:01:12.000Z",
+  "endedAt": "2026-12-29T20:11:40.000Z",
+  "endReason": "The pile ran out. Ana wins with 6 sets.",
+  "rounds": 1,
   "seed": 1234567,
   "seats": [
     { "seat": 0, "playerId": "p_ana", "displayName": "Ana", "bot": false, "botLevel": null,
-      "place": 1, "finalScore": 64, "waves": 3, "undertows": 0, "roundsWon": 3, "leftEarly": false,
-      "stats": { "finalScore": 64, "waves": 3, "undertows": 0, "roundsWon": 3 } },
-    { "seat": 1, "playerId": null, "displayName": "Teo", "bot": true, "botLevel": 2,
-      "place": 2, "finalScore": 104, "waves": 1, "undertows": 1, "roundsWon": 1, "leftEarly": false,
-      "stats": { "finalScore": 104, "waves": 1, "undertows": 1, "roundsWon": 1 } }
+      "place": 1, "finalCash": 6, "finalScore": 6, "timedOutTurns": 0, "leftEarly": false,
+      "stats": { "won": 1, "sets": 6, "taken": 11, "lucky": 2, "bestHaul": 3, "asks": 19, "hits": 8 } }
   ]
 }
 ```
 
-* `place` 1 is the winner: the **lowest** `finalScore`. Equal totals share a place. Rate by `place`, never by score.
-* `stats` repeats the per-seat numbers in the launcher's generic stats object; `games/rainbow-rippers/manifest.json` in the launcher picks which ones it shows.
-* Ranked tables never have bots, so every seat of a ranked result is a person.
-* `ranked` is true only when the table's rules exactly match an approved preset. `ladder` is null for casual tables.
-* Bot seats have `playerId: null`.
+* `place` 1 is the most sets. Equal counts share a place, so a tie is a shared win. Rate by `place`, never by score.
+* `stats`: `taken` cards won from other players, `lucky` times a fished card was the one asked for, `bestHaul` most cards from one ask, `asks` and `hits`. `games/rainbow-rippers/manifest.json` in the launcher picks which ones it shows, so never rename a key.
+* Ranked tables never have bots, always end the official way and always start with a random player.
+* `ladder` is null for casual tables. Bot seats have `playerId: null`.
 
 **What the launcher should do**
 

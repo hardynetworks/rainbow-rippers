@@ -39,6 +39,7 @@ let resultsShown = '';
 let tab: 'log' | 'chat' = 'log';
 let unread = 0;
 let stale = false;
+let testSpeed = 1; // only the automated tests change this
 
 export const inTable = () => !!room;
 export const getScene = () => scene;
@@ -130,8 +131,9 @@ function onTable(t: TableInfo) {
     if ($('#modal .results')) closeModal();
     return showRoom();
   }
-  $('#room').hidden = true;
+  $('#room').hidden = true; $('#room').innerHTML = '';
   $('#play').hidden = false;
+  $('#play').classList.toggle('watching', t.spectator);
   reportTurn();
   const fresh = !G || G.match !== t.matchId;
   if (document.hidden && !(fresh && t.from === 0)) stale = true; // a sleeping tab plays no animations: catch up when it wakes
@@ -204,7 +206,7 @@ async function begin(g: Show) {
   if (!alive(g)) return;
   prompt('');
   if (!s) return void snapshot();
-  s.setSpeed(T!.pace);
+  s.setSpeed(T!.pace * testSpeed);
   s.build(g.n, g.me);
   views();
   g.running = false;
@@ -226,7 +228,8 @@ async function snapshot() {
   if (!alive(g)) return;
   if (T!.view!.seq !== v.seq && !g.queue.length) return void snapshot(); // moved on while loading
   prompt('');
-  if (s) { s.setSpeed(t.pace); s.snapshot(g.n, g.me, v); views(); }
+  if (!s) $('#stage').classList.add('flat');
+  if (s) { s.setSpeed(t.pace * testSpeed); s.snapshot(g.n, g.me, v); views(); }
   g.running = false;
   status();
   await pump(g);
@@ -238,7 +241,7 @@ async function pump(g: Show) {
   g.running = true;
   while (g.queue.length && alive(g)) {
     // Someone is far ahead of this screen: play faster until it has caught up.
-    scene?.setSpeed(T!.pace * (g.queue.filter(e => e.k !== 'deal').length > 14 ? 0.45 : 1));
+    scene?.setSpeed(T!.pace * testSpeed * (g.queue.filter(e => e.k !== 'deal').length > 14 ? 0.45 : 1));
     if (g.queue[0].k === 'deal') {
       const n = g.queue.findIndex(e => e.k !== 'deal'), deals = g.queue.splice(0, n < 0 ? g.queue.length : n) as Extract<SeenEvent, { k: 'deal' }>[];
       await deal(g, deals);
@@ -381,7 +384,7 @@ function pickType(t: number) {
   scene?.select(g.type);
   side();
   if (g.type < 0) return askPrompt();
-  prompt(`${pic(t)}<span>Ask who for ${TYPES[t].name}?</span>${V().seats.map((s, i) => (i !== g.me && s.cards ? `<button class="b who" data-ask="${i}">${dot(i)}${esc(s.name)} <small>${s.cards}</small></button>` : '')).join('')}`, 'go');
+  prompt(`${pic(t)}<span class="q">Ask who for ${TYPES[t].name}?</span>${V().seats.map((s, i) => (i !== g.me && s.cards ? `<button class="b who" data-ask="${i}">${dot(i)}${esc(s.name)} <small>${s.cards}</small></button>` : '')).join('')}`, 'go pick');
 }
 function pickSeat(i: number) {
   const g = G;
@@ -597,7 +600,7 @@ function paintRoom() {
   $$<HTMLCanvasElement>('[data-face]', $('#room')).forEach(c => {
     const i = +c.dataset.face!, s = T!.seats[i];
     if (!s) return;
-    drawFace(c.getContext('2d')!, s, color(i), 0, 0, 320, 240, performance.now() / 1000, false, 0);
+    drawFace(c.getContext('2d')!, s, color(i), 0, 0, 320, 190, performance.now() / 1000, false, 0);
     c.parentElement!.classList.toggle('talk', isTalking(s));
   });
 }
@@ -703,4 +706,4 @@ export function initTable() {
 }
 
 /** For the automated table tests only (vite dev and mockup builds). */
-if (import.meta.env.DEV || import.meta.env.MODE === 'e2e') Object.assign(window, { RR: { get G() { return G; }, get T() { return T; }, get scene() { return scene; }, pickType, pickSeat, answer } });
+if (import.meta.env.DEV || import.meta.env.MODE === 'e2e') Object.assign(window, { RR: { get G() { return G; }, get T() { return T; }, get scene() { return scene; }, set speed(v: number) { testSpeed = v; }, drop() { (room as any)?.connection.transport.ws.close(); }, pickType, pickSeat, answer } });
