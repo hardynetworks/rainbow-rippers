@@ -1,0 +1,30 @@
+{
+  "name": "Rainbow Rippers",
+  "short_name": "Rippers",
+  "description": "A silly 3D card game for the whole family.",
+  "start_url": "./#lobby",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#150e26",
+  "theme_color": "#150e26",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "rainbow-rippers",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Rainbow Rippers: a silly 3D Go Fish style card game for family play",
+  "workspaces": [
+    "packages/rules",
+    "packages/server",
+    "packages/launcher-mock",
+    "packages/client"
+  ],
+  "scripts": {
+    "build": "npm run build -w @rippers/rules && npm run build -w @rippers/server && npm run build -w @rippers/launcher-mock && npm run build -w @rippers/client",
+    "test": "npm test -w @rippers/rules && npm test -w @rippers/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run build -w @rippers/rules && concurrently -n launcher,server,client -c blue,green,magenta \"npm run dev -w @rippers/launcher-mock\" \"npm run dev -w @rippers/server\" \"npm run dev -w @rippers/client\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

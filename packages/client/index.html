@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#150e26">
+<title>Rainbow Rippers</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<main id="lobby" class="game" hidden>
+  <div class="wrap">
+    <header class="ghead"><h1 class="logo"><img src="./logo.svg" alt="Rainbow Rippers"></h1>
+      <div class="row"><a class="b lime" id="toTable" href="#table" hidden>Back to your table</a><button class="b" data-ranks>Rankings</button><button class="b" data-opts>Settings</button><button class="b" data-help>How to play</button></div></header>
+    <p id="lobbyState" role="status">Connecting to the game server.</p>
+    <div class="two">
+      <section class="panel"><h2>Start a game</h2>
+        <div class="big2"><button class="mode a" data-new="casual"><b>Casual</b>Any rules, bots can fill seats</button><button class="mode z" data-new="ranked"><b>Ranked</b>People only, official rules</button></div>
+        <button class="b" data-new="bots">Quick game with 3 bots</button>
+        <p class="mute">You get a waiting room first. The game starts when the host deals.</p></section>
+      <section class="panel"><h2>Tables</h2><div id="tables" class="list"></div></section>
+      <section class="panel"><h2>Lobby voice</h2><div class="row" id="lvoice"></div><div class="row"><button class="b" id="lvJoin">Join voice</button><button class="b" id="lvTalk" hidden>Hold to talk</button><button class="b" data-av-set>Audio and video</button></div></section>
+      <section class="panel"><h2>Lobby chat</h2><div class="feed" id="lfeed" tabindex="0" aria-label="Lobby chat" aria-live="polite"></div><form class="say" id="lsay"><input id="lmsg" maxlength="200" placeholder="Message the lobby" aria-label="Message the lobby"><button class="b">Send</button></form><p class="mute" id="online"></p></section>
+    </div>
+  </div>
+</main>
+
+<div id="table" hidden>
+  <main id="room" class="game" hidden></main>
+  <section id="play" hidden aria-label="Game table">
+    <div id="stage">
+      <div id="bar">
+        <button class="ic" id="bBack" aria-label="Table menu"></button>
+        <span class="pill" id="pTurn"></span><span class="pill dim" id="pPile"></span>
+        <i class="sp"></i>
+        <button class="av" data-av-mic></button><button class="av" data-av-cam></button>
+        <button class="ic" id="bGear" data-av-set aria-label="Audio and video settings"></button><button class="ic" id="bHelp" aria-label="How to play"></button><button class="ic" id="bPanel" aria-label="Players and chat"></button>
+      </div>
+      <div id="bubbles" aria-live="polite"></div>
+      <div id="flash" aria-hidden="true"></div>
+      <div id="prompt" role="status"></div>
+      <div id="views"></div>
+    </div>
+    <aside id="side" aria-label="Players, sets and chat"></aside>
+  </section>
+</div>
+
+<div id="login" hidden><div class="box"><img src="./logo.svg" alt="Rainbow Rippers"><p id="loginMsg">Open Rainbow Rippers from the family launcher to sign in.</p><form id="devLogin" class="say" hidden><input id="devName" maxlength="24" placeholder="Your name" aria-label="Your name"><button class="b lime">Play</button></form></div></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
